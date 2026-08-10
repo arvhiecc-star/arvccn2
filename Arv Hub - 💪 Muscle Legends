@@ -1,0 +1,554 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local LocalPlayer = Players.LocalPlayer
+
+if LocalPlayer.PlayerGui:FindFirstChild("ArvHubMain") then
+    LocalPlayer.PlayerGui.ArvHubMain:Destroy()
+end
+if LocalPlayer.PlayerGui:FindFirstChild("LoadingScreenGUI") then
+    LocalPlayer.PlayerGui.LoadingScreenGUI:Destroy()
+end
+
+local LoadingGui = Instance.new("ScreenGui")
+LoadingGui.Name = "LoadingScreenGUI"
+LoadingGui.ResetOnSpawn = false
+LoadingGui.Parent = LocalPlayer.PlayerGui
+
+local Dimmer = Instance.new("Frame")
+Dimmer.Size = UDim2.new(1, 0, 1, 0)
+Dimmer.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Dimmer.BackgroundTransparency = 1
+Dimmer.BorderSizePixel = 0
+Dimmer.Parent = LoadingGui
+
+local LoadBox = Instance.new("Frame")
+LoadBox.Size = UDim2.new(0, 260, 0, 170)
+LoadBox.Position = UDim2.new(0.5, -130, 0.5, -85)
+LoadBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+LoadBox.BackgroundTransparency = 1
+LoadBox.BorderSizePixel = 0
+LoadBox.Parent = LoadingGui
+
+Instance.new("UICorner", LoadBox).CornerRadius = UDim.new(0, 12)
+
+local LoadTitle = Instance.new("TextLabel")
+LoadTitle.Size = UDim2.new(1, 0, 0, 40)
+LoadTitle.Position = UDim2.new(0, 0, 0, 15)
+LoadTitle.BackgroundTransparency = 1
+LoadTitle.Font = Enum.Font.GothamBold
+LoadTitle.Text = "Arv Hub"
+LoadTitle.TextColor3 = Color3.new(1, 1, 1)
+LoadTitle.TextSize = 28
+LoadTitle.TextTransparency = 1
+LoadTitle.Parent = LoadBox
+
+local BarBg = Instance.new("Frame")
+BarBg.Size = UDim2.new(0.85, 0, 0, 14)
+BarBg.Position = UDim2.new(0.075, 0, 0.55, 0)
+BarBg.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+BarBg.BorderSizePixel = 0
+BarBg.Parent = LoadBox
+
+Instance.new("UICorner", BarBg).CornerRadius = UDim.new(0, 4)
+
+local BarFill = Instance.new("Frame")
+BarFill.Size = UDim2.new(0, 0, 1, 0)
+BarFill.BackgroundColor3 = Color3.fromRGB(0, 180, 255)
+BarFill.BorderSizePixel = 0
+BarFill.Parent = BarBg
+
+Instance.new("UICorner", BarFill).CornerRadius = UDim.new(0, 4)
+
+local LoadVersion = Instance.new("TextLabel")
+LoadVersion.Size = UDim2.new(1, 0, 0, 20)
+LoadVersion.Position = UDim2.new(0, 0, 0.72, 0)
+LoadVersion.BackgroundTransparency = 1
+LoadVersion.Font = Enum.Font.GothamBold
+LoadVersion.Text = "version 1.0"
+LoadVersion.TextColor3 = Color3.fromRGB(180, 180, 180)
+LoadVersion.TextSize = 14
+LoadVersion.TextTransparency = 1
+LoadVersion.TextXAlignment = Enum.TextXAlignment.Center
+LoadVersion.Parent = LoadBox
+
+local fadeIn = TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+TweenService:Create(Dimmer, fadeIn, {BackgroundTransparency = 0.7}):Play()
+TweenService:Create(LoadBox, fadeIn, {BackgroundTransparency = 0}):Play()
+TweenService:Create(LoadTitle, fadeIn, {TextTransparency = 0}):Play()
+TweenService:Create(LoadVersion, fadeIn, {TextTransparency = 0}):Play()
+
+local barTween = TweenService:Create(BarFill, TweenInfo.new(3, Enum.EasingStyle.Linear), {Size = UDim2.new(1, 0, 1, 0)})
+barTween:Play()
+
+barTween.Completed:Connect(function()
+    local fadeOut = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    TweenService:Create(Dimmer, fadeOut, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(LoadBox, fadeOut, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(LoadTitle, fadeOut, {TextTransparency = 1}):Play()
+    TweenService:Create(LoadVersion, fadeOut, {TextTransparency = 1}):Play()
+    task.wait(0.6)
+    LoadingGui:Destroy()
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "ArvHubMain"
+    ScreenGui.ResetOnSpawn = false
+    ScreenGui.Enabled = true
+    ScreenGui.Parent = LocalPlayer.PlayerGui
+
+    local ToggleButton = Instance.new("TextButton")
+    ToggleButton.Size = UDim2.new(0, 48, 0, 48)
+    ToggleButton.Position = UDim2.new(0, 10, 0.5, -24)
+    ToggleButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    ToggleButton.BorderSizePixel = 0
+    ToggleButton.Font = Enum.Font.GothamBold
+    ToggleButton.Text = "⏳"
+    ToggleButton.TextColor3 = Color3.new(1, 1, 1)
+    ToggleButton.TextSize = 24
+    ToggleButton.AutoButtonColor = false
+    ToggleButton.Parent = ScreenGui
+
+    Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(0, 14)
+
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Size = UDim2.new(0, 300, 0, 260)
+    MainFrame.Position = UDim2.new(0.5, -150, 1, -270)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Active = true
+    MainFrame.ClipsDescendants = true
+    MainFrame.Visible = true
+    MainFrame.Parent = ScreenGui
+
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+
+    local TitleBar = Instance.new("Frame")
+    TitleBar.Size = UDim2.new(1, 0, 0, 36)
+    TitleBar.Position = UDim2.new(0, 0, 0, 0)
+    TitleBar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    TitleBar.BorderSizePixel = 0
+    TitleBar.Parent = MainFrame
+
+    Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 8)
+
+    local HubLabel = Instance.new("TextLabel")
+    HubLabel.Size = UDim2.new(0, 80, 1, 0)
+    HubLabel.Position = UDim2.new(0, 10, 0, 0)
+    HubLabel.BackgroundTransparency = 1
+    HubLabel.Font = Enum.Font.GothamBold
+    HubLabel.Text = "<b>Arv Hub</b>"
+    HubLabel.RichText = true
+    HubLabel.TextColor3 = Color3.new(1, 1, 1)
+    HubLabel.TextSize = 18
+    HubLabel.TextXAlignment = Enum.TextXAlignment.Left
+    HubLabel.Parent = TitleBar
+
+    local SubLabel = Instance.new("TextLabel")
+    SubLabel.Size = UDim2.new(1, -100, 1, 0)
+    SubLabel.Position = UDim2.new(0, 95, 0, 2)
+    SubLabel.BackgroundTransparency = 1
+    SubLabel.Font = Enum.Font.Gotham
+    SubLabel.Text = "- 💪Muscle Legends"
+    SubLabel.TextColor3 = Color3.new(1, 1, 1)
+    SubLabel.TextTransparency = 0.5
+    SubLabel.TextSize = 16
+    SubLabel.TextXAlignment = Enum.TextXAlignment.Left
+    SubLabel.Parent = TitleBar
+
+    local CloseButton = Instance.new("TextButton")
+    CloseButton.Size = UDim2.new(0, 28, 0, 28)
+    CloseButton.Position = UDim2.new(1, -30, 0, 4)
+    CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    CloseButton.BackgroundTransparency = 0.5
+    CloseButton.BorderSizePixel = 0
+    CloseButton.Font = Enum.Font.GothamBold
+    CloseButton.Text = "❌"
+    CloseButton.TextColor3 = Color3.new(1, 1, 1)
+    CloseButton.TextSize = 14
+    CloseButton.AutoButtonColor = false
+    CloseButton.Parent = TitleBar
+
+    Instance.new("UICorner", CloseButton).CornerRadius = UDim.new(0, 6)
+
+    local ContentFrame = Instance.new("Frame")
+    ContentFrame.Size = UDim2.new(1, -20, 1, -42)
+    ContentFrame.Position = UDim2.new(0, 10, 0, 40)
+    ContentFrame.BackgroundTransparency = 1
+    ContentFrame.BorderSizePixel = 0
+    ContentFrame.Parent = MainFrame
+
+    local TimeHeader = Instance.new("TextLabel")
+    TimeHeader.Size = UDim2.new(1, 0, 0, 16)
+    TimeHeader.Position = UDim2.new(0, 0, 0, 0)
+    TimeHeader.BackgroundTransparency = 1
+    TimeHeader.Font = Enum.Font.GothamBold
+    TimeHeader.Text = "Time played"
+    TimeHeader.TextColor3 = Color3.fromRGB(200, 200, 200)
+    TimeHeader.TextSize = 12
+    TimeHeader.TextXAlignment = Enum.TextXAlignment.Center
+    TimeHeader.Parent = ContentFrame
+
+    local TimeDisplay = Instance.new("TextLabel")
+    TimeDisplay.Size = UDim2.new(1, 0, 0, 24)
+    TimeDisplay.Position = UDim2.new(0, 0, 0, 16)
+    TimeDisplay.BackgroundTransparency = 1
+    TimeDisplay.Font = Enum.Font.GothamBold
+    TimeDisplay.Text = "0d 0h 0m 0s"
+    TimeDisplay.TextColor3 = Color3.new(0, 1, 0.8)
+    TimeDisplay.TextSize = 15
+    TimeDisplay.TextXAlignment = Enum.TextXAlignment.Center
+    TimeDisplay.Parent = ContentFrame
+
+    local TabBar = Instance.new("Frame")
+    TabBar.Size = UDim2.new(1, 0, 0, 22)
+    TabBar.Position = UDim2.new(0, 0, 0, 42)
+    TabBar.BackgroundTransparency = 1
+    TabBar.Parent = ContentFrame
+
+    local MainTab = Instance.new("TextButton")
+    MainTab.Size = UDim2.new(0, 70, 1, 0)
+    MainTab.Position = UDim2.new(0.2, 0, 0, 0)
+    MainTab.BackgroundColor3 = Color3.fromRGB(60, 60, 200)
+    MainTab.BorderSizePixel = 0
+    MainTab.Font = Enum.Font.GothamBold
+    MainTab.Text = "Main"
+    MainTab.TextColor3 = Color3.new(1, 1, 1)
+    MainTab.TextSize = 12
+    MainTab.AutoButtonColor = false
+    MainTab.Parent = TabBar
+
+    local SettingsTab = Instance.new("TextButton")
+    SettingsTab.Size = UDim2.new(0, 80, 1, 0)
+    SettingsTab.Position = UDim2.new(0.5, 0, 0, 0)
+    SettingsTab.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    SettingsTab.BorderSizePixel = 0
+    SettingsTab.Font = Enum.Font.GothamBold
+    SettingsTab.Text = "⚙️Settings"
+    SettingsTab.TextColor3 = Color3.new(1, 1, 1)
+    SettingsTab.TextSize = 12
+    SettingsTab.AutoButtonColor = false
+    SettingsTab.Parent = TabBar
+
+    local TabContentFrame = Instance.new("Frame")
+    TabContentFrame.Size = UDim2.new(1, 0, 0, 75)
+    TabContentFrame.Position = UDim2.new(0, 0, 0, 66)
+    TabContentFrame.BackgroundTransparency = 1
+    TabContentFrame.Parent = ContentFrame
+
+    local MainContent = Instance.new("Frame")
+    MainContent.Size = UDim2.new(1, 0, 1, 0)
+    MainContent.BackgroundTransparency = 1
+    MainContent.Visible = true
+    MainContent.Parent = TabContentFrame
+
+    local MainList = Instance.new("UIListLayout")
+    MainList.Padding = UDim.new(0, 4)
+    MainList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    MainList.Parent = MainContent
+
+    local SettingsContent = Instance.new("Frame")
+    SettingsContent.Size = UDim2.new(1, 0, 1, 0)
+    SettingsContent.BackgroundTransparency = 1
+    SettingsContent.Visible = false
+    SettingsContent.Parent = TabContentFrame
+
+    local SettingsList = Instance.new("UIListLayout")
+    SettingsList.Padding = UDim.new(0, 4)
+    SettingsList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    SettingsList.Parent = SettingsContent
+
+    local OwnerLabel = Instance.new("TextLabel")
+    OwnerLabel.Size = UDim2.new(1, 0, 0, 16)
+    OwnerLabel.Position = UDim2.new(0, 0, 1, -18)
+    OwnerLabel.BackgroundTransparency = 1
+    OwnerLabel.Font = Enum.Font.GothamBold
+    OwnerLabel.Text = "arvccn2"
+    OwnerLabel.TextColor3 = Color3.new(1, 1, 1)
+    OwnerLabel.TextSize = 11
+    OwnerLabel.TextXAlignment = Enum.TextXAlignment.Center
+    OwnerLabel.Parent = ContentFrame
+
+    local Stroke = Instance.new("UIStroke")
+    Stroke.Thickness = 1.5
+    Stroke.Color = Color3.fromHSV(0, 1, 1)
+    Stroke.Parent = OwnerLabel
+
+    task.spawn(function()
+        local hue = 0
+        while Stroke and Stroke.Parent do
+            hue = (hue + 0.01) % 1
+            Stroke.Color = Color3.fromHSV(hue, 1, 1)
+            task.wait(0.03)
+        end
+    end)
+
+    local AutoPunchBtn = Instance.new("TextButton")
+    AutoPunchBtn.Size = UDim2.new(0.9, 0, 0, 26)
+    AutoPunchBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+    AutoPunchBtn.BorderSizePixel = 0
+    AutoPunchBtn.Font = Enum.Font.GothamBold
+    AutoPunchBtn.Text = "👊Auto punch: OFF"
+    AutoPunchBtn.TextColor3 = Color3.new(1, 1, 1)
+    AutoPunchBtn.TextSize = 12
+    AutoPunchBtn.AutoButtonColor = false
+    AutoPunchBtn.Parent = MainContent
+
+    Instance.new("UICorner", AutoPunchBtn).CornerRadius = UDim.new(0, 4)
+
+    local AutoWeightBtn = Instance.new("TextButton")
+    AutoWeightBtn.Size = UDim2.new(0.9, 0, 0, 26)
+    AutoWeightBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+    AutoWeightBtn.BorderSizePixel = 0
+    AutoWeightBtn.Font = Enum.Font.GothamBold
+    AutoWeightBtn.Text = "🏋️Auto weight: OFF"
+    AutoWeightBtn.TextColor3 = Color3.new(1, 1, 1)
+    AutoWeightBtn.TextSize = 12
+    AutoWeightBtn.AutoButtonColor = false
+    AutoWeightBtn.Parent = MainContent
+
+    Instance.new("UICorner", AutoWeightBtn).CornerRadius = UDim.new(0, 4)
+
+    local AntiAFKButton = Instance.new("TextButton")
+    AntiAFKButton.Size = UDim2.new(0.9, 0, 0, 26)
+    AntiAFKButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+    AntiAFKButton.BorderSizePixel = 0
+    AntiAFKButton.Font = Enum.Font.GothamBold
+    AntiAFKButton.Text = "Anti-AFK: OFF"
+    AntiAFKButton.TextColor3 = Color3.new(1, 1, 1)
+    AntiAFKButton.TextSize = 12
+    AntiAFKButton.AutoButtonColor = false
+    AntiAFKButton.Parent = SettingsContent
+
+    Instance.new("UICorner", AntiAFKButton).CornerRadius = UDim.new(0, 4)
+
+    local AntiLagButton = Instance.new("TextButton")
+    AntiLagButton.Size = UDim2.new(0.9, 0, 0, 26)
+    AntiLagButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+    AntiLagButton.BorderSizePixel = 0
+    AntiLagButton.Font = Enum.Font.GothamBold
+    AntiLagButton.Text = "Anti-Lag: OFF"
+    AntiLagButton.TextColor3 = Color3.new(1, 1, 1)
+    AntiLagButton.TextSize = 12
+    AntiLagButton.AutoButtonColor = false
+    AntiLagButton.Parent = SettingsContent
+
+    Instance.new("UICorner", AntiLagButton).CornerRadius = UDim.new(0, 4)
+
+    MainTab.MouseButton1Click:Connect(function()
+        MainContent.Visible = true
+        SettingsContent.Visible = false
+        MainTab.BackgroundColor3 = Color3.fromRGB(60, 60, 200)
+        SettingsTab.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    end)
+    SettingsTab.MouseButton1Click:Connect(function()
+        MainContent.Visible = false
+        SettingsContent.Visible = true
+        SettingsTab.BackgroundColor3 = Color3.fromRGB(60, 60, 200)
+        MainTab.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    end)
+
+    local startTime = os.clock()
+    local function UpdateTimeDisplay()
+        local elapsed = os.clock() - startTime
+        local totalSeconds = math.floor(elapsed)
+        local days = math.floor(totalSeconds / 86400)
+        local hours = math.floor((totalSeconds % 86400) / 3600)
+        local minutes = math.floor((totalSeconds % 3600) / 60)
+        local seconds = totalSeconds % 60
+        TimeDisplay.Text = string.format("%dd %dh %dm %ds", days, hours, minutes, seconds)
+    end
+    task.spawn(function()
+        while TimeDisplay.Parent do
+            UpdateTimeDisplay()
+            task.wait(1)
+        end
+    end)
+
+    local punchEnabled = false
+    local weightEnabled = false
+
+    local function equipTool(toolName)
+        local char = LocalPlayer.Character
+        if not char then return end
+        local bp = LocalPlayer.Backpack
+        local tool = char:FindFirstChild(toolName) or bp:FindFirstChild(toolName)
+        if tool and tool:IsA("Tool") then
+            if char:FindFirstChildOfClass("Tool") ~= tool then
+                tool.Parent = char
+            end
+            return tool
+        end
+        return nil
+    end
+
+    task.spawn(function()
+        while task.wait(0.1) do
+            if punchEnabled then
+                local tool = equipTool("Punch")
+                if tool then
+                    pcall(function() tool:Activate() end)
+                end
+            elseif weightEnabled then
+                local tool = equipTool("Weight")
+                if tool then
+                    pcall(function() tool:Activate() end)
+                end
+            end
+        end
+    end)
+
+    AutoPunchBtn.MouseButton1Click:Connect(function()
+        if weightEnabled then return end
+        punchEnabled = not punchEnabled
+        if punchEnabled then
+            AutoPunchBtn.Text = "👊Auto punch: ON"
+            AutoPunchBtn.BackgroundColor3 = Color3.fromRGB(60, 180, 60)
+        else
+            AutoPunchBtn.Text = "👊Auto punch: OFF"
+            AutoPunchBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+        end
+    end)
+
+    AutoWeightBtn.MouseButton1Click:Connect(function()
+        if punchEnabled then return end
+        weightEnabled = not weightEnabled
+        if weightEnabled then
+            AutoWeightBtn.Text = "🏋️Auto weight: ON"
+            AutoWeightBtn.BackgroundColor3 = Color3.fromRGB(60, 180, 60)
+        else
+            AutoWeightBtn.Text = "🏋️Auto weight: OFF"
+            AutoWeightBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+        end
+    end)
+
+    local antiAFKEnabled = false
+    AntiAFKButton.MouseButton1Click:Connect(function()
+        antiAFKEnabled = not antiAFKEnabled
+        if antiAFKEnabled then
+            AntiAFKButton.Text = "Anti-AFK: ON"
+            AntiAFKButton.BackgroundColor3 = Color3.fromRGB(60, 180, 60)
+            task.spawn(function()
+                while antiAFKEnabled do
+                    task.wait(60)
+                    if not antiAFKEnabled then break end
+                    local char = LocalPlayer.Character
+                    if char then
+                        local hum = char:FindFirstChildOfClass("Humanoid")
+                        if hum then
+                            hum:Move(Vector3.new(0,0,-0.01), true)
+                            task.wait(0.1)
+                            hum:Move(Vector3.new(0,0,0), true)
+                        end
+                    end
+                end
+            end)
+        else
+            AntiAFKButton.Text = "Anti-AFK: OFF"
+            AntiAFKButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+        end
+    end)
+
+    local antiLagEnabled = false
+    local disabledObjects = {}
+    local origFogStart = Lighting.FogStart
+    local origFogEnd = Lighting.FogEnd
+    local origGlobalShadows = Lighting.GlobalShadows
+    local origTechnology = pcall(function() return Lighting.Technology end) and Lighting.Technology or nil
+    local origAtmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+    local origBloom = Lighting:FindFirstChildOfClass("BloomEffect")
+    local origBlur = Lighting:FindFirstChildOfClass("BlurEffect")
+    local origSunRays = Lighting:FindFirstChildOfClass("SunRaysEffect")
+    local origColorCorrection = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+
+    local function DisableEffects()
+        Lighting.FogStart = 99999
+        Lighting.FogEnd = 99999
+        Lighting.GlobalShadows = false
+        pcall(function() Lighting.Technology = Enum.Technology.Compatibility end)
+        if origAtmosphere then origAtmosphere.Enabled = false end
+        if origBloom then origBloom.Enabled = false end
+        if origBlur then origBlur.Enabled = false end
+        if origSunRays then origSunRays.Enabled = false end
+        if origColorCorrection then origColorCorrection.Enabled = false end
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Fire") or obj:IsA("Smoke") then
+                if obj.Enabled then
+                    table.insert(disabledObjects, obj)
+                    obj.Enabled = false
+                end
+            end
+        end
+    end
+
+    local function RestoreEffects()
+        Lighting.FogStart = origFogStart
+        Lighting.FogEnd = origFogEnd
+        Lighting.GlobalShadows = origGlobalShadows
+        if origTechnology then pcall(function() Lighting.Technology = origTechnology end) end
+        if origAtmosphere then origAtmosphere.Enabled = true end
+        if origBloom then origBloom.Enabled = true end
+        if origBlur then origBlur.Enabled = true end
+        if origSunRays then origSunRays.Enabled = true end
+        if origColorCorrection then origColorCorrection.Enabled = true end
+        for _, obj in pairs(disabledObjects) do
+            if obj and obj.Parent then obj.Enabled = true end
+        end
+        disabledObjects = {}
+    end
+
+    AntiLagButton.MouseButton1Click:Connect(function()
+        antiLagEnabled = not antiLagEnabled
+        if antiLagEnabled then
+            AntiLagButton.Text = "Anti-Lag: ON"
+            AntiLagButton.BackgroundColor3 = Color3.fromRGB(60, 180, 60)
+            DisableEffects()
+        else
+            AntiLagButton.Text = "Anti-Lag: OFF"
+            AntiLagButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+            RestoreEffects()
+        end
+    end)
+
+    local function MakeDraggable(frame, handle)
+        local dragStart, startPos
+        local function onInputBegan(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragStart = input.Position
+                startPos = frame.Position
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        dragStart = nil
+                    end
+                end)
+            end
+        end
+        local function onInputChanged(input)
+            if dragStart and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+                local delta = input.Position - dragStart
+                frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end
+        handle.InputBegan:Connect(onInputBegan)
+        handle.InputChanged:Connect(onInputChanged)
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragStart = nil
+            end
+        end)
+    end
+    MakeDraggable(MainFrame, TitleBar)
+
+    local guiVisible = true
+    ToggleButton.MouseButton1Click:Connect(function()
+        guiVisible = not guiVisible
+        MainFrame.Visible = guiVisible
+        ToggleButton.BackgroundColor3 = guiVisible and Color3.fromRGB(50, 50, 50) or Color3.fromRGB(30, 30, 30)
+    end)
+    CloseButton.MouseButton1Click:Connect(function()
+        MainFrame.Visible = false
+        guiVisible = false
+        ToggleButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    end)
+end)
